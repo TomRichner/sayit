@@ -3477,6 +3477,7 @@ public final class SayItBackendService: SayItService {
         playback.volume = settings.volume
         playback.backwardSkipInterval = settings.rewindInterval
         playback.forwardSkipInterval = settings.forwardInterval
+        playback.startSpeakingEarly = settings.startSpeakingEarly
         playback.showTitleInNowPlaying = settings.showNowPlayingTitles
     }
 

@@ -307,6 +307,23 @@ struct PlaybackBufferPolicyTests {
         #expect(!estimator.hasObservations)
     }
 
+    @Test("Early playback starts and resumes from a short playable buffer at 1.5×")
+    func earlyPlaybackAtHighRate() {
+        var slow = SynthesisPerformanceEstimator()
+        slow.record(SynthesisMetrics(chunkIndex: 0, generationDuration: 8, audioDuration: 4))
+        for estimator in [SynthesisPerformanceEstimator(), slow] {
+            for mode in [PlaybackMode.buffered, .progressive, .adaptive, .completeFirst] {
+                let policy = policy(mode, rate: 1.5, estimator: estimator)
+                #expect(!policy.shouldStart(synthesisIsComplete: false, startSpeakingEarly: true,
+                    bufferedDuration: 0.22))
+                #expect(policy.shouldStart(synthesisIsComplete: false, startSpeakingEarly: true,
+                    bufferedDuration: 0.225))
+                #expect(!policy.shouldStart(synthesisIsComplete: false, bufferedDuration: 0.225,
+                    estimatedRemainingDuration: 60))
+            }
+        }
+    }
+
     private func policy(
         _ mode: PlaybackMode,
         rate: Double = 1,

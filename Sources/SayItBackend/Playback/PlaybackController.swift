@@ -111,6 +111,7 @@ final class PlaybackController: BackendPlaybackControlling {
         }
         return bufferPolicy.shouldStart(
             synthesisIsComplete: synthesisIsComplete,
+            startSpeakingEarly: startSpeakingEarly,
             bufferedDuration: bufferedDuration,
             estimatedRemainingDuration: max(
                 estimatedDuration - generatedDuration,
@@ -118,6 +119,7 @@ final class PlaybackController: BackendPlaybackControlling {
             )
         )
     }
+    var startSpeakingEarly = false
     var showTitleInNowPlaying = false {
         didSet { updateNowPlaying() }
     }

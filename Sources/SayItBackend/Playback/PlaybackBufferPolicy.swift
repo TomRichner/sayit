@@ -70,11 +70,15 @@ struct PlaybackBufferPolicy: Sendable {
 
     func shouldStart(
         synthesisIsComplete: Bool,
+        startSpeakingEarly: Bool = false,
         bufferedDuration: TimeInterval,
         estimatedRemainingDuration: TimeInterval = 0
     ) -> Bool {
         if synthesisIsComplete {
             return true
+        }
+        if startSpeakingEarly {
+            return bufferedDuration >= Self.minimumSustainableStartBuffer * max(rate, 1)
         }
         if mode == .adaptive, estimator.hasObservations, !streamingIsSustainable {
             let adjustedLoad = estimator.conservativeRealTimeFactor * max(rate, 0)

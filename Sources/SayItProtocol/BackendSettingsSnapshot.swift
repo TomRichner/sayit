@@ -11,6 +11,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var volume: Double
     public var rewindInterval: Double
     public var forwardInterval: Double
+    public var startSpeakingEarly: Bool
     public var showNowPlayingTitles: Bool
     public var retentionPeriod: String
     public var historyQuotaBytes: Int64
@@ -38,6 +39,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         volume: Double = 1,
         rewindInterval: Double = 15,
         forwardInterval: Double = 30,
+        startSpeakingEarly: Bool = true,
         showNowPlayingTitles: Bool = false,
         retentionPeriod: String = "thirtyDays",
         historyQuotaBytes: Int64 = 2 * 1_024 * 1_024 * 1_024,
@@ -64,6 +66,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.volume = volume
         self.rewindInterval = rewindInterval
         self.forwardInterval = forwardInterval
+        self.startSpeakingEarly = startSpeakingEarly
         self.showNowPlayingTitles = showNowPlayingTitles
         self.retentionPeriod = retentionPeriod
         self.historyQuotaBytes = historyQuotaBytes
@@ -93,6 +96,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case volume
         case rewindInterval
         case forwardInterval
+        case startSpeakingEarly
         case showNowPlayingTitles
         case retentionPeriod
         case historyQuotaBytes
@@ -155,6 +159,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             Double.self,
             forKey: .forwardInterval
         ) ?? 30
+        startSpeakingEarly = try container.decodeIfPresent(Bool.self, forKey: .startSpeakingEarly) ?? true
         showNowPlayingTitles = try container.decodeIfPresent(
             Bool.self,
             forKey: .showNowPlayingTitles

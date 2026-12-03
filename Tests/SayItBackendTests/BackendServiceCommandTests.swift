@@ -1016,6 +1016,8 @@ struct BackendServiceCommandTests {
         updated.playbackRate = 3
         updated.volume = 0
         updated.rewindInterval = 7
+        #expect(fixture.playback.startSpeakingEarly)
+        updated.startSpeakingEarly = false
         updated.forwardInterval = 42
         updated.showNowPlayingTitles = true
         updated.httpEnabled = true
@@ -1035,6 +1037,7 @@ struct BackendServiceCommandTests {
         #expect(fixture.playback.rate == 3)
         #expect(fixture.playback.volume == 0)
         #expect(fixture.playback.backwardSkipInterval == 7)
+        #expect(!fixture.playback.startSpeakingEarly)
         #expect(fixture.playback.forwardSkipInterval == 42)
         #expect(fixture.playback.showTitleInNowPlaying)
         #expect(
@@ -3532,6 +3535,7 @@ private final class RecordingBackendPlayback: BackendPlaybackControlling {
     var smoothStopFadeDuration: Duration?
     var smoothStopEnteredGate: BackendSynthesisEventGate?
     var smoothStopReleaseGate: BackendSynthesisEventGate?
+    var startSpeakingEarly = false
     var showTitleInNowPlaying = false
     var rate: Double = 1
     var volume: Double = 1

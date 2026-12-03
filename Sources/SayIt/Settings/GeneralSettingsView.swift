@@ -51,6 +51,11 @@ struct GeneralSettingsView: View {
             }
 
             Section("Playback") {
+                Toggle(isOn: $settings.startSpeakingEarly) {
+                    Text("Start speaking early")
+                    Text("Begin as soon as a short buffer is ready. Speech may pause while more audio is generated.")
+                }
+
                 Picker("Rewind interval", selection: $settings.rewindInterval) {
                     ForEach([5.0, 10, 15, 30], id: \.self) {
                         Text("\(Int($0)) seconds").tag($0)

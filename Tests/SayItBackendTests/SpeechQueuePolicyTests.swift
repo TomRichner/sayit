@@ -666,6 +666,7 @@ private final class MockPlaybackController: BackendPlaybackControlling {
     private(set) var spokenText = ""
     private(set) var spokenChunks: [PlaybackTextChunk] = []
     var shouldStartWhenBuffered = false
+    var startSpeakingEarly = false
     var showTitleInNowPlaying = false
     var rate: Double = 1
     var volume: Double = 1

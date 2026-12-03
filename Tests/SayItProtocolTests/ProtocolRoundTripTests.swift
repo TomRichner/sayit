@@ -233,6 +233,16 @@ struct ProtocolRoundTripTests {
     }
 
     @Test
+    func earlyStartPreferenceSurvivesSettingsMigrationAndRoundTrip() throws {
+        let legacy = try SayItWireCodec.decode(BackendSettingsSnapshot.self, from: Data("{}".utf8))
+        #expect(legacy.startSpeakingEarly)
+        var settings = legacy
+        settings.startSpeakingEarly = false
+        let encoded = try SayItWireCodec.encode(settings)
+        #expect(try SayItWireCodec.decode(BackendSettingsSnapshot.self, from: encoded) == settings)
+    }
+
+    @Test
     func legacyVoiceMigratesToCurrentModelPreset() throws {
         let legacyJSON = """
         {

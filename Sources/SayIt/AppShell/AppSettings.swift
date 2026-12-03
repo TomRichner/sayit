@@ -19,6 +19,7 @@ final class AppSettings {
         static let volume = "volume"
         static let rewindInterval = "rewindInterval"
         static let forwardInterval = "forwardInterval"
+        static let startSpeakingEarly = "startSpeakingEarly"
         static let showNowPlayingTitles = "showNowPlayingTitles"
         static let retentionPeriod = "retentionPeriod"
         static let historyQuota = "historyQuota"
@@ -122,6 +123,12 @@ final class AppSettings {
     var forwardInterval: Double {
         didSet {
             defaults.set(forwardInterval, forKey: Key.forwardInterval)
+            notifyBackendChange()
+        }
+    }
+    var startSpeakingEarly: Bool {
+        didSet {
+            defaults.set(startSpeakingEarly, forKey: Key.startSpeakingEarly)
             notifyBackendChange()
         }
     }
@@ -307,6 +314,7 @@ final class AppSettings {
         rewindInterval = storedRewind == 0 ? 15 : storedRewind
         let storedForward = defaults.double(forKey: Key.forwardInterval)
         forwardInterval = storedForward == 0 ? 30 : storedForward
+        startSpeakingEarly = defaults.object(forKey: Key.startSpeakingEarly) as? Bool ?? true
         showNowPlayingTitles = defaults.bool(forKey: Key.showNowPlayingTitles)
         retentionPeriod = RetentionPeriod(
             rawValue: defaults.string(forKey: Key.retentionPeriod) ?? ""
@@ -409,6 +417,7 @@ final class AppSettings {
             volume: volume,
             rewindInterval: rewindInterval,
             forwardInterval: forwardInterval,
+            startSpeakingEarly: startSpeakingEarly,
             showNowPlayingTitles: showNowPlayingTitles,
             retentionPeriod: retentionPeriod.rawValue,
             historyQuotaBytes: historyQuotaBytes,
@@ -441,6 +450,7 @@ final class AppSettings {
         volume = snapshot.volume
         rewindInterval = snapshot.rewindInterval
         forwardInterval = snapshot.forwardInterval
+        startSpeakingEarly = snapshot.startSpeakingEarly
         showNowPlayingTitles = snapshot.showNowPlayingTitles
         retentionPeriod = RetentionPeriod(
             rawValue: snapshot.retentionPeriod
