@@ -4,7 +4,7 @@ Highlight a passage in the reader and tap **Say It** in the selection menu. **Sp
 
 ## Read a selection from another app
 
-After installing the app, open the signed **Say It.shortcut** on the phone and tap **Add Shortcut**. Alternatively, set it up in Apple Shortcuts:
+After installing the app, open the signed **Say It.shortcut** on the phone and tap **Add Shortcut**. The first time you use it, Shortcuts may ask for permission to pass the text to Say It. Alternatively, set it up in Apple Shortcuts:
 
 1. Create a shortcut named **Say It**. Open its details and enable **Show in Share Sheet**.
 2. Tap the input types in the **Receive** row and select **Text**. You can also select **Rich Text** for apps that share formatted selections.
