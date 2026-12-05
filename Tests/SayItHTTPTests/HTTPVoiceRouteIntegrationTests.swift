@@ -301,6 +301,7 @@ private final class HTTPVoiceTestPlayback: BackendPlaybackControlling {
     private(set) var spokenText = ""
     private(set) var spokenChunks: [PlaybackTextChunk] = []
     var shouldStartWhenBuffered = false
+    var earlyStartDelaySeconds = 0.0
     var startSpeakingEarly = false
     var showTitleInNowPlaying = false
     var rate: Double = 1

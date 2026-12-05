@@ -105,6 +105,7 @@ final class PlaybackController: BackendPlaybackControlling {
               !audioGraphNeedsReconfiguration else {
             return false
         }
+        if startSpeakingEarly && earlyStartTask != nil { return false }
         if let synthesisProgress,
            bufferPolicy.shouldStartStreaming(synthesisProgress, bufferedDuration: bufferedDuration) {
             return true
@@ -119,6 +120,8 @@ final class PlaybackController: BackendPlaybackControlling {
             )
         )
     }
+    private var earlyStartTask: Task<Void, Never>?
+    var earlyStartDelaySeconds = 0.0
     var startSpeakingEarly = false
     var showTitleInNowPlaying = false {
         didSet { updateNowPlaying() }
@@ -213,7 +216,8 @@ final class PlaybackController: BackendPlaybackControlling {
            !sampleRatesMatch(pcmStore.sampleRate, chunk.sampleRate) {
             throw PlaybackError.inconsistentSampleRate
         }
-        if pcmStore == nil {
+        let isFirstAudio = pcmStore == nil
+        if isFirstAudio {
             sampleRate = chunk.sampleRate
             pcmStore = try PCMStore(sampleRate: chunk.sampleRate)
             frameScheduler = makeFrameScheduler(sampleRate: chunk.sampleRate)
@@ -230,6 +234,14 @@ final class PlaybackController: BackendPlaybackControlling {
         if !audioGraphNeedsReconfiguration {
             try prepareAudioGraph(for: monoFormat(sampleRate: sampleRate))
             try scheduleAvailableAudio()
+        }
+        if isFirstAudio && startSpeakingEarly && earlyStartDelaySeconds > 0 {
+            earlyStartTask = Task { [weak self, delay = min(earlyStartDelaySeconds, 10)] in
+                do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+                guard let self else { return }
+                self.earlyStartTask = nil
+                if self.state == .buffering && !self.audioGraphNeedsReconfiguration { self.play() }
+            }
         }
         let stateChanged = state == .preparing
         if state == .preparing || state == .buffering {
@@ -393,6 +405,8 @@ final class PlaybackController: BackendPlaybackControlling {
     }
 
     private func finishStopping() {
+        earlyStartTask?.cancel()
+        earlyStartTask = nil
         isStoppingSmoothly = false
         cancelAudioConfigurationRecovery()
         if audioGraphNeedsReconfiguration {
@@ -431,6 +445,7 @@ final class PlaybackController: BackendPlaybackControlling {
             return
         }
         if state == .buffering {
+            guard earlyStartTask == nil else { return }
             play()
             return
         }

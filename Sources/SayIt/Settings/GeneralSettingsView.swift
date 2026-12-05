@@ -37,6 +37,8 @@ struct GeneralSettingsView: View {
                         onRecord: state.updateSelectionShortcut
                     )
                 }
+                Toggle("Use arrow keys during selected-text playback", isOn: $settings.arrowPlaybackControls)
+                    .help("Left/right skip, down pauses, and up resumes. Hold Shift for word steps or speed changes. Esc releases the keys.")
                 SelectionAccessSettingsView()
                 LabeledContent("Services fallback") {
                     Text("Services → Say It")
@@ -54,6 +56,16 @@ struct GeneralSettingsView: View {
                 Toggle(isOn: $settings.startSpeakingEarly) {
                     Text("Start speaking early")
                     Text("Begin as soon as a short buffer is ready. Speech may pause while more audio is generated.")
+                }
+
+                if settings.startSpeakingEarly {
+                    advancedSlider(
+                        title: "Early start delay",
+                        value: $settings.earlyStartDelaySeconds,
+                        range: 0...10,
+                        step: 0.1,
+                        label: String(format: "%.1f s", settings.earlyStartDelaySeconds)
+                    )
                 }
 
                 Picker("Rewind interval", selection: $settings.rewindInterval) {
@@ -165,6 +177,10 @@ struct GeneralSettingsView: View {
                             "Strip special characters",
                             isOn: $settings.textCleaningStripSpecialCharacters
                         )
+                        Toggle("Skip citation markers", isOn: $settings.textCleaningStripPandocCitations)
+                        Toggle("Skip APA-style citations", isOn: $settings.textCleaningStripAPACitations)
+                            .toggleStyle(.switch)
+                            .help("Skip parenthetical author–year references when reading aloud.")
                         Toggle(
                             "Normalize whitespace",
                             isOn: $settings.textCleaningNormalizeWhitespace

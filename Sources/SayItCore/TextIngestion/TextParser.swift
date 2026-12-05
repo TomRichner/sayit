@@ -42,6 +42,15 @@ struct TextParser: Sendable {
         static let htmlHeading = compile(#"(?is)<h([1-6])\b[^>]*>(.*?)</h\1\s*>"#)
         static let looksLikeHTML = compile(#"<(html|body|p|div|article|section|h[1-6]|ul|ol|li|br|table|pre)\b"#, options: .caseInsensitive)
         static let looksLikeMarkdown = compile(#"(?m)^([ \t]*(?:[-*+•]|\d+[.)])[\p{Zs}\t]+|#{1,6}\s|>\s|```|~~~)|\[[^\]]+\]\([^)]+\)|(?<!\\)\*\*(?!\s)(?:[^\s*\\\n]|[^\s*\n][^*\n]*?[^\s*\\\n])\*\*|(?<!\\)\*(?!\s)(?:[^\s*\\\n]|[^\s*\n][^*\n]*?[^\s*\\\n])\*|(?<![\w\\])__(?!\s)(?:[^\s_\\\n]|[^\s_\n][^_\n]*?[^\s_\\\n])__(?!\w)|(?<![\w\\])_(?!\s)(?:[^\s_\\\n]|[^\s_\n][^_\n]*?[^\s_\\\n])_(?!\w)|(?<!\\)~~(?!\s)(?:[^\s~\\\n]|[^\s~\n][^~\n]*?[^\s~\\\n])~~|`[^`\n]+`"#)
+        static let pandocCitation = compile(#"\h*(?<![\\!])\[[ \t\r\n]*-?@[\p{L}\p{N}_][\p{L}\p{N}_.:#/+?$&%~<>-]*(?:,[^\[\];\r\n]*)?(?:[ \t\r\n]*;[ \t\r\n]*-?@[\p{L}\p{N}_][\p{L}\p{N}_.:#/+?$&%~<>-]*(?:,[^\[\];\r\n]*)?)*[ \t\r\n]*\](?!\()"#)
+        static let apaCitation: NSRegularExpression = {
+            let name = #"(?:\p{Lu}[\p{L}\p{M}’'\-]*\.?|van|von|de|del|der|da|dos|of|the)"#
+            let author = #"\#(name)(?:\s+\#(name))*"#
+            let authors = #"\#(author)(?:(?:,\s*(?:&\s+)?|\s+(?:&|and)\s+)\#(author))*(?:\s+et\s+al\.)?"#
+            let year = #"(?:1[5-9]|20)\d{2}[a-z]?(?:[;,]\s*[a-z]\b)*"#
+            let entry = #"\#(authors),\s*\#(year)"#
+            return compile(#"\h*\(\s*\#(entry)(?:;\s*\#(entry))*\s*\)"#)
+        }()
         static let arrow = compile("→[\u{FE0E}\u{FE0F}]?")
         static let horizontalSpace = compile(#"[\p{Zs}\t]+"#)
         static let newlineSpaces = compile(#"[ \t]*\n[ \t]*"#)
@@ -116,8 +125,15 @@ struct TextParser: Sendable {
             throw TextIngestionError.noReadableText
         }
 
+        var readable = parsed.text
+        if options.stripPandocCitations {
+            readable = replacingMatches(in: readable, using: Regex.pandocCitation, with: "")
+        }
+        if options.stripAPACitations {
+            readable = replacingMatches(in: readable, using: Regex.apaCitation, with: "")
+        }
         let withBlockBreaks = markUnpunctuatedBlankLineBlocks(
-            in: parsed.text,
+            in: readable,
             listMarker: listMarker,
             breakMarker: breakMarker
         )

@@ -500,6 +500,10 @@ public final class SayItBackendService: SayItService {
             playback.skip(by: seconds)
             revision &+= 1
             return .accepted
+        case .setSessionPlaybackRate(let rate):
+            playback.rate = validatedPlaybackRate(rate)
+            revision &+= 1
+            return .accepted
         case .setPlaybackRate(let rate):
             try await setPlaybackRate(rate)
             return .accepted
@@ -3477,6 +3481,7 @@ public final class SayItBackendService: SayItService {
         playback.volume = settings.volume
         playback.backwardSkipInterval = settings.rewindInterval
         playback.forwardSkipInterval = settings.forwardInterval
+        playback.earlyStartDelaySeconds = settings.earlyStartDelaySeconds
         playback.startSpeakingEarly = settings.startSpeakingEarly
         playback.showTitleInNowPlaying = settings.showNowPlayingTitles
     }
@@ -3498,6 +3503,8 @@ public final class SayItBackendService: SayItService {
             stripHTML: settings.textCleaningStripHTML,
             stripCodeBlocks: settings.textCleaningStripCodeBlocks,
             stripSpecialCharacters: settings.textCleaningStripSpecialCharacters,
+            stripAPACitations: settings.textCleaningStripAPACitations,
+            stripPandocCitations: settings.textCleaningStripPandocCitations,
             normalizeWhitespace: settings.textCleaningNormalizeWhitespace
         )
     }

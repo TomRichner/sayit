@@ -5,6 +5,23 @@ import Testing
 
 @Suite("Speech lyrics")
 struct SpeechLyricsViewTests {
+    @Test("Word shortcuts seek across chunk gaps and respect generated audio")
+    func stepWords() throws {
+        let document = try SpeechReaderDocument.build("one two three")
+        let chunks = [
+            PlaybackTextChunk(textStart: 0, textEnd: 7, audioStart: 0, audioEnd: 0.7),
+            PlaybackTextChunk(textStart: 8, textEnd: 13, audioStart: 1, audioEnd: 2)
+        ]
+        func step(_ forward: Bool, at time: Double, generated: Double = 2) -> Double? {
+            SpeechLyricsTimeline.wordSeekTime(forward: forward, elapsed: time, document: document,
+                                             chunks: chunks, generatedDuration: generated)
+        }
+        #expect(step(false, at: 0.4) == 0)
+        #expect(step(true, at: 0.8) == 1)
+        #expect(step(true, at: 0.8, generated: 0.9) == nil)
+        #expect(step(true, at: 1.5) == nil)
+    }
+
     @Test("Long documents retain stable source tokens before any audio exists")
     func longDocumentTokens() throws {
         let text = String(repeating: "one two three four five. ", count: 20_000)

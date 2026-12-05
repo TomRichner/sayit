@@ -4,6 +4,23 @@ import Testing
 
 @Suite("Text cleanup")
 struct TextCleanerTests {
+    @Test("Optional APA cleanup removes whole citation groups and preserves prose")
+    func skipsAPACitations() async throws {
+        let cases = [
+            ("math (Liu et al., 2024c;a), data (White et al., 2025).", "math, data."),
+            ("Aider (Aider-AI, 2025) assesses code.", "Aider assesses code."),
+            ("programs (Baydin, Pearlmutter, Radul, & Siskind, 2017; Griewank et al., 1989; Rumelhart & Zipser, 1985; Werbos, 1982).", "programs."),
+            ("solvers (T. Q. Chen, Rubanova, Bettencourt, & Duvenaud, 2018; Tzen & Raginsky, 2019).", "solvers."),
+            ("Keep (in practice, 2020 was different) and (2017).", "Keep (in practice, 2020 was different) and (2017).")
+        ]
+        let cleaner = TextCleaner(options: .init(stripAPACitations: true))
+        for (input, expected) in cases {
+            let payload = TextSourcePayload(source: .clipboard, plainText: input)
+            #expect(try await cleaner.ingest(payload).text == expected)
+            #expect(try await TextCleaner().ingest(payload).text == input)
+        }
+    }
+
     @Test("HTML keeps readable structure and removes hidden content")
     func cleansHTML() async throws {
         #if SWIFT_PACKAGE

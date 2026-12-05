@@ -73,6 +73,31 @@ enum SpeechLyricsTimeline {
         return relative.map { first + $0 }
     }
 
+    /// Word boundaries use the same chunk-local estimates as the reader highlight.
+    static func wordSeekTime(forward: Bool, elapsed: TimeInterval, document: SpeechReaderDocument,
+                             chunks: [PlaybackTextChunk], generatedDuration: TimeInterval) -> TimeInterval? {
+        func start(_ index: Int) -> TimeInterval {
+            let offset = document.tokens[index].sourceRange.lowerBound
+            return chunks.isEmpty
+                ? legacyTiming(forOffset: offset, textEnd: document.tokens.last?.sourceRange.upperBound ?? 0,
+                               duration: generatedDuration)
+                : timing(forOffset: offset, chunks: chunks)
+        }
+        // Search by start time so a pause between chunks still has a preceding word.
+        let current = activeWordIndex(at: elapsed + 0.001, tokenCount: document.tokens.count, startTime: start)
+        let index: Int
+        if forward {
+            index = (current ?? -1) + 1
+        } else if let current {
+            index = elapsed - start(current) < 0.10 ? max(0, current - 1) : current
+        } else {
+            return nil
+        }
+        guard document.tokens.indices.contains(index) else { return nil }
+        let target = start(index)
+        return target.isFinite && target < generatedDuration ? target : nil
+    }
+
     static func legacyTiming(forOffset offset: Int, textEnd: Int, duration: TimeInterval) -> TimeInterval {
         guard textEnd > 0, offset >= 0, offset < textEnd,
               duration.isFinite, duration > 0 else { return .infinity }

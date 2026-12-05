@@ -19,6 +19,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var httpPort: Int
     public var chunkCharacterTarget: Int
     public var chunkDelaySeconds: Double
+    public var earlyStartDelaySeconds: Double
     public var paragraphPauseSeconds: Double
     public var modelUnloadDelaySeconds: Double
     public var textCleaningEnabled: Bool
@@ -26,6 +27,8 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var textCleaningStripHTML: Bool
     public var textCleaningStripCodeBlocks: Bool
     public var textCleaningStripSpecialCharacters: Bool
+    public var textCleaningStripAPACitations: Bool
+    public var textCleaningStripPandocCitations: Bool
     public var textCleaningNormalizeWhitespace: Bool
 
     public init(
@@ -47,6 +50,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         httpPort: Int = 59_125,
         chunkCharacterTarget: Int = 650,
         chunkDelaySeconds: Double = 0,
+        earlyStartDelaySeconds: Double = 0,
         paragraphPauseSeconds: Double = 0.18,
         modelUnloadDelaySeconds: Double = 600,
         textCleaningEnabled: Bool = true,
@@ -54,6 +58,8 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         textCleaningStripHTML: Bool = true,
         textCleaningStripCodeBlocks: Bool = true,
         textCleaningStripSpecialCharacters: Bool = true,
+        textCleaningStripAPACitations: Bool = false,
+        textCleaningStripPandocCitations: Bool = false,
         textCleaningNormalizeWhitespace: Bool = true
     ) {
         self.activeModelID = activeModelID
@@ -74,6 +80,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.httpPort = httpPort
         self.chunkCharacterTarget = chunkCharacterTarget
         self.chunkDelaySeconds = chunkDelaySeconds
+        self.earlyStartDelaySeconds = earlyStartDelaySeconds
         self.paragraphPauseSeconds = paragraphPauseSeconds
         self.modelUnloadDelaySeconds = modelUnloadDelaySeconds
         self.textCleaningEnabled = textCleaningEnabled
@@ -82,6 +89,8 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.textCleaningStripCodeBlocks = textCleaningStripCodeBlocks
         self.textCleaningStripSpecialCharacters =
             textCleaningStripSpecialCharacters
+        self.textCleaningStripAPACitations = textCleaningStripAPACitations
+        self.textCleaningStripPandocCitations = textCleaningStripPandocCitations
         self.textCleaningNormalizeWhitespace = textCleaningNormalizeWhitespace
     }
 
@@ -104,6 +113,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case httpPort
         case chunkCharacterTarget
         case chunkDelaySeconds
+        case earlyStartDelaySeconds
         case paragraphPauseSeconds
         case modelUnloadDelaySeconds
         case textCleaningEnabled
@@ -111,6 +121,8 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case textCleaningStripHTML
         case textCleaningStripCodeBlocks
         case textCleaningStripSpecialCharacters
+        case textCleaningStripAPACitations
+        case textCleaningStripPandocCitations
         case textCleaningNormalizeWhitespace
     }
 
@@ -188,6 +200,10 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             Double.self,
             forKey: .chunkDelaySeconds
         ) ?? 0
+        earlyStartDelaySeconds = try container.decodeIfPresent(
+            Double.self,
+            forKey: .earlyStartDelaySeconds
+        ) ?? 0
         paragraphPauseSeconds = try container.decodeIfPresent(
             Double.self,
             forKey: .paragraphPauseSeconds
@@ -216,6 +232,14 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             Bool.self,
             forKey: .textCleaningStripSpecialCharacters
         ) ?? true
+        textCleaningStripAPACitations = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningStripAPACitations
+        ) ?? false
+        textCleaningStripPandocCitations = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningStripPandocCitations
+        ) ?? false
         textCleaningNormalizeWhitespace = try container.decodeIfPresent(
             Bool.self,
             forKey: .textCleaningNormalizeWhitespace

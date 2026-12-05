@@ -18,6 +18,7 @@ protocol BackendPlaybackControlling: PlaybackControlling {
     var spokenText: String { get }
     var spokenChunks: [PlaybackTextChunk] { get }
     var shouldStartWhenBuffered: Bool { get }
+    var earlyStartDelaySeconds: Double { get set }
     var startSpeakingEarly: Bool { get set }
     var showTitleInNowPlaying: Bool { get set }
     var rate: Double { get set }

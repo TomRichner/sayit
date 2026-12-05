@@ -15,6 +15,7 @@ public enum ServiceCommand: Codable, Sendable {
     case seek(TimeInterval)
     case skip(TimeInterval)
     case setPlaybackRate(Double)
+    case setSessionPlaybackRate(Double)
     case setVolume(Double)
     case models
     case selectModel(String)

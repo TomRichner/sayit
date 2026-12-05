@@ -33,6 +33,7 @@ final class AppSettings {
         static let selectionShortcutKeyLabel = "selectionShortcutKeyLabel"
         static let chunkCharacterTarget = "chunkCharacterTarget"
         static let chunkDelaySeconds = "chunkDelaySeconds"
+        static let earlyStartDelaySeconds = "earlyStartDelaySeconds"
         static let paragraphPauseSeconds = "paragraphPauseSeconds"
         static let modelUnloadDelaySeconds = "modelUnloadDelaySeconds"
         static let showLyricsBlockSeparators = "showLyricsBlockSeparators"
@@ -42,6 +43,10 @@ final class AppSettings {
         static let textCleaningStripCodeBlocks = "textCleaningStripCodeBlocks"
         static let textCleaningStripSpecialCharacters =
             "textCleaningStripSpecialCharacters"
+        static let textCleaningStripAPACitations =
+            "textCleaningStripAPACitations"
+        static let textCleaningStripPandocCitations =
+            "textCleaningStripPandocCitations"
         static let textCleaningNormalizeWhitespace =
             "textCleaningNormalizeWhitespace"
     }
@@ -167,6 +172,12 @@ final class AppSettings {
     var shortcutKeyLabel: String {
         didSet { defaults.set(shortcutKeyLabel, forKey: Key.shortcutKeyLabel) }
     }
+    var arrowPlaybackControls: Bool {
+        didSet {
+            defaults.set(arrowPlaybackControls, forKey: "arrowPlaybackControls")
+            if !arrowPlaybackControls { GlobalHotKeyManager.shared.releaseArrows() }
+        }
+    }
     var selectionShortcutKeyCode: UInt32 {
         didSet {
             defaults.set(
@@ -200,6 +211,12 @@ final class AppSettings {
     var chunkDelaySeconds: Double {
         didSet {
             defaults.set(chunkDelaySeconds, forKey: Key.chunkDelaySeconds)
+            notifyBackendChange()
+        }
+    }
+    var earlyStartDelaySeconds: Double {
+        didSet {
+            defaults.set(earlyStartDelaySeconds, forKey: Key.earlyStartDelaySeconds)
             notifyBackendChange()
         }
     }
@@ -261,6 +278,24 @@ final class AppSettings {
             defaults.set(
                 textCleaningStripSpecialCharacters,
                 forKey: Key.textCleaningStripSpecialCharacters
+            )
+            notifyBackendChange()
+        }
+    }
+    var textCleaningStripAPACitations: Bool {
+        didSet {
+            defaults.set(
+                textCleaningStripAPACitations,
+                forKey: Key.textCleaningStripAPACitations
+            )
+            notifyBackendChange()
+        }
+    }
+    var textCleaningStripPandocCitations: Bool {
+        didSet {
+            defaults.set(
+                textCleaningStripPandocCitations,
+                forKey: Key.textCleaningStripPandocCitations
             )
             notifyBackendChange()
         }
@@ -339,6 +374,7 @@ final class AppSettings {
         shortcutKeyLabel = defaults.string(forKey: Key.shortcutKeyLabel)
             ?? defaultShortcut.keyLabel
         let defaultSelectionShortcut = GlobalShortcut.defaultSelectionShortcut
+        arrowPlaybackControls = defaults.object(forKey: "arrowPlaybackControls") as? Bool ?? true
         selectionShortcutKeyCode = UInt32(
             defaults.object(forKey: Key.selectionShortcutKeyCode) as? Int
                 ?? Int(defaultSelectionShortcut.keyCode)
@@ -355,6 +391,7 @@ final class AppSettings {
         ) as? Int
         chunkCharacterTarget = storedChunkTarget ?? 650
         chunkDelaySeconds = defaults.double(forKey: Key.chunkDelaySeconds)
+        earlyStartDelaySeconds = defaults.double(forKey: Key.earlyStartDelaySeconds)
         let storedParagraphPause = defaults.object(
             forKey: Key.paragraphPauseSeconds
         ) as? Double
@@ -381,6 +418,12 @@ final class AppSettings {
         textCleaningStripSpecialCharacters = defaults.object(
             forKey: Key.textCleaningStripSpecialCharacters
         ) as? Bool ?? true
+        textCleaningStripAPACitations = defaults.object(
+            forKey: Key.textCleaningStripAPACitations
+        ) as? Bool ?? false
+        textCleaningStripPandocCitations = defaults.object(
+            forKey: Key.textCleaningStripPandocCitations
+        ) as? Bool ?? false
         textCleaningNormalizeWhitespace = defaults.object(
             forKey: Key.textCleaningNormalizeWhitespace
         ) as? Bool ?? true
@@ -425,6 +468,7 @@ final class AppSettings {
             httpPort: httpPort,
             chunkCharacterTarget: chunkCharacterTarget,
             chunkDelaySeconds: chunkDelaySeconds,
+            earlyStartDelaySeconds: earlyStartDelaySeconds,
             paragraphPauseSeconds: paragraphPauseSeconds,
             modelUnloadDelaySeconds: modelUnloadDelaySeconds,
             textCleaningEnabled: textCleaningEnabled,
@@ -433,6 +477,8 @@ final class AppSettings {
             textCleaningStripCodeBlocks: textCleaningStripCodeBlocks,
             textCleaningStripSpecialCharacters:
                 textCleaningStripSpecialCharacters,
+            textCleaningStripAPACitations: textCleaningStripAPACitations,
+            textCleaningStripPandocCitations: textCleaningStripPandocCitations,
             textCleaningNormalizeWhitespace: textCleaningNormalizeWhitespace
         )
     }
@@ -458,6 +504,7 @@ final class AppSettings {
         historyQuotaBytes = snapshot.historyQuotaBytes
         chunkCharacterTarget = snapshot.chunkCharacterTarget
         chunkDelaySeconds = snapshot.chunkDelaySeconds
+        earlyStartDelaySeconds = snapshot.earlyStartDelaySeconds
         paragraphPauseSeconds = snapshot.paragraphPauseSeconds
         modelUnloadDelaySeconds = snapshot.modelUnloadDelaySeconds
         textCleaningEnabled = snapshot.textCleaningEnabled
@@ -466,6 +513,10 @@ final class AppSettings {
         textCleaningStripCodeBlocks = snapshot.textCleaningStripCodeBlocks
         textCleaningStripSpecialCharacters =
             snapshot.textCleaningStripSpecialCharacters
+        textCleaningStripAPACitations =
+            snapshot.textCleaningStripAPACitations
+        textCleaningStripPandocCitations =
+            snapshot.textCleaningStripPandocCitations
         textCleaningNormalizeWhitespace =
             snapshot.textCleaningNormalizeWhitespace
         isApplyingBackendSnapshot = false
@@ -475,6 +526,7 @@ final class AppSettings {
         let defaultSettings = BackendSettingsSnapshot()
         chunkCharacterTarget = defaultSettings.chunkCharacterTarget
         chunkDelaySeconds = defaultSettings.chunkDelaySeconds
+        earlyStartDelaySeconds = defaultSettings.earlyStartDelaySeconds
         paragraphPauseSeconds = defaultSettings.paragraphPauseSeconds
         modelUnloadDelaySeconds = defaultSettings.modelUnloadDelaySeconds
         showLyricsBlockSeparators = false

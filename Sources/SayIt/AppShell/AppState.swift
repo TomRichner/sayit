@@ -180,7 +180,7 @@ final class AppState {
                         )
                     }
                 )
-                receive(payload)
+                receive(payload, arrowTarget: targetApplication?.processIdentifier)
             } catch is CancellationError {
                 return
             } catch {
@@ -305,7 +305,7 @@ final class AppState {
         )
     }
 
-    func receive(_ payload: TextSourcePayload) {
+    func receive(_ payload: TextSourcePayload, arrowTarget: pid_t? = nil) {
         guard !isPreparingUpdate else { return }
         let submission: SpeechSubmission
         if let html = payload.html {
@@ -329,7 +329,7 @@ final class AppState {
                 source: payload.source
             )
         }
-        submit(submission)
+        submit(submission, arrowTarget: arrowTarget)
     }
 
     func confirmLongText() {
@@ -1439,6 +1439,7 @@ final class AppState {
             requestModelSelection(modelIDToSelectAfterInstallation)
         }
         playback.apply(snapshot.playback)
+        GlobalHotKeyManager.shared.updateArrows(job: snapshot.activeJob?.id, state: playback.state)
         applyDownload(snapshot.download)
         let nextModelInstallError = snapshot.modelInstallError.map {
             (modelID: ModelID($0.modelID), message: $0.message)
@@ -1697,7 +1698,7 @@ final class AppState {
         }
     }
 
-    private func submit(_ submission: SpeechSubmission) {
+    private func submit(_ submission: SpeechSubmission, arrowTarget: pid_t? = nil) {
         Task {
             if !isServiceOnline {
                 await startup()
@@ -1705,9 +1706,48 @@ final class AppState {
             do {
                 let response = try await send(.submit(submission))
                 try requireSuccess(response)
+                if let arrowTarget, case .job(let job) = response {
+                    GlobalHotKeyManager.shared.armArrows(job: job.id, pid: arrowTarget)
+                    try await reloadServiceSnapshot()
+                }
             } catch {
                 presentError(error.localizedDescription)
             }
+        }
+    }
+
+    func performArrow(_ action: GlobalHotKeyAction, job: UUID) async -> Double? {
+        do {
+            guard case .snapshot(let snapshot) = try await send(.snapshot),
+                  snapshot.activeJob?.id == job, !Task.isCancelled,
+                  GlobalHotKeyManager.shared.controls(job: job) else { return nil }
+            let audio = snapshot.playback
+            let command: ServiceCommand
+            var newRate: Double?
+            switch action {
+            case .rewind: command = .skip(-settings.rewindInterval)
+            case .forward: command = .skip(settings.forwardInterval)
+            case .pause where audio.state == "playing": command = .pause
+            case .resume where audio.state == "paused": command = .play
+            case .previousWord, .nextWord:
+                let document = try SpeechReaderDocument.build(audio.spokenText)
+                guard let time = SpeechLyricsTimeline.wordSeekTime(
+                    forward: action == .nextWord, elapsed: audio.elapsed, document: document,
+                    chunks: audio.spokenChunks, generatedDuration: audio.generatedDuration
+                ) else { return nil }
+                command = .seek(time)
+            case .faster, .slower:
+                let delta = action == .faster ? 1.0 : -1.0
+                let rate = min(3, max(0.5, ((audio.rate * 10).rounded() + delta) / 10))
+                newRate = rate
+                command = .setSessionPlaybackRate(rate)
+            default: return nil
+            }
+            try requireSuccess(try await send(command))
+            return newRate
+        } catch {
+            presentError(error.localizedDescription)
+            return nil
         }
     }
 
@@ -1757,6 +1797,7 @@ final class AppState {
     }
 
     private func resetServiceRevisionTracking() {
+        GlobalHotKeyManager.shared.releaseArrows()
         serviceConnectionGeneration &+= 1
         lastServiceRevision = nil
         lastModelsRevision = nil
