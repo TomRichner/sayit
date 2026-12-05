@@ -1,4 +1,5 @@
 import Foundation
+import MLX
 import HuggingFace
 @preconcurrency import MLXAudioTTS
 
@@ -16,17 +17,52 @@ enum PhoneVoice: String, CaseIterable {
     case system = "Apple system voice"
 }
 
+struct ModelTransfer {
+    private var bytesByTask: [Int: Int64] = [:]
+    private(set) var received: Int64 = 0
+    private(set) var lastActivity = ContinuousClock.now
+
+    mutating func record(task: Int, bytes: Int64, now: ContinuousClock.Instant) {
+        let previous = bytesByTask[task, default: 0]
+        guard bytes > previous else { return }
+        bytesByTask[task] = bytes
+        received += bytes - previous
+        lastActivity = now
+    }
+
+    func status(at now: ContinuousClock.Instant, activeFiles: [String] = []) -> String {
+        let seconds = lastActivity.duration(to: now).components.seconds
+        let amount = received.formatted(.byteCount(style: .file, allowedUnits: received >= 1_000_000 ? .mb : .all))
+        let details = activeFiles.isEmpty ? "" : "\n" + activeFiles.joined(separator: "\n")
+        if seconds >= 10 {
+            return "\(amount) received · No new data for \(seconds)s\(details)"
+        }
+        return received == 0 ? "Connecting to model repository…" : "Downloading model · \(amount) received\(details)"
+    }
+}
+
 actor NeuralSpeech {
     private var loaded: (PhoneVoice, any SpeechGenerationModel & Sendable)?
 
-    func prepare(_ voice: PhoneVoice, progress: @escaping @MainActor @Sendable (Progress) -> Void) async throws {
+    private var loadedInBackground = false
+
+    nonisolated func prepare(_ voice: PhoneVoice, background: Bool = false, progress: @escaping @MainActor @Sendable (String) -> Void) async throws {
         #if targetEnvironment(simulator)
         throw NSError(domain: "SayIt", code: 2, userInfo: [
             NSLocalizedDescriptionKey: "Phonon and Qwen need a physical iPhone GPU. Select Apple system voice to try playback in Simulator."
         ])
         #else
-        if loaded?.0 == voice { return }
+        try await Device.withDefaultDevice(background ? .cpu : .gpu) {
+            try await self.load(voice, background: background, progress: progress)
+        }
+        #endif
+    }
+
+    private func load(_ voice: PhoneVoice, background: Bool, progress: @escaping @MainActor @Sendable (String) -> Void) async throws {
+        if loaded?.0 == voice && loadedInBackground == background { return }
         loaded = nil
+        // iOS has no MLX CPU JIT. Use eager kernels for background speech.
+        MLX.compile(enable: !background)
         let repo: Repo.ID
         let revision: String
         switch voice {
@@ -39,12 +75,39 @@ actor NeuralSpeech {
         case .system:
             return
         }
-        let directory = try await HubClient.default.downloadSnapshot(
+        let session = URLSession(configuration: .default)
+        defer { session.invalidateAndCancel() }
+        let client = HubClient(session: session)
+        let monitor = Task {
+            var transfer = ModelTransfer()
+            while !Task.isCancelled {
+                let tasks = await session.allTasks
+                let now = ContinuousClock.now
+                var activeFiles: [String] = []
+                for task in tasks where task is URLSessionDownloadTask {
+                    let bytes = task.countOfBytesReceived
+                    transfer.record(task: task.taskIdentifier, bytes: bytes, now: now)
+                    let expected = task.countOfBytesExpectedToReceive
+                    if expected > 0, let url = task.originalRequest?.url {
+                        let path = url.path.components(separatedBy: "/\(revision)/").last ?? url.lastPathComponent
+                        let fraction = min(1, Double(max(0, bytes)) / Double(expected))
+                        activeFiles.append("\(path) · \(fraction.formatted(.percent.precision(.fractionLength(1))))")
+                    }
+                }
+                await progress(transfer.status(at: now, activeFiles: activeFiles.sorted()))
+                try await Task.sleep(for: .milliseconds(500))
+            }
+        }
+        defer { monitor.cancel() }
+        let directory = try await client.downloadSnapshot(
             of: repo, revision: revision,
             matching: ["*.json", "*.safetensors", "*.model", "*.txt", "*.jinja"],
-            maxConcurrentDownloads: 2, progressHandler: progress
+            maxConcurrentDownloads: 2
         )
+        monitor.cancel()
+        _ = await monitor.result
         try Task.checkCancellation()
+        await progress("Loading model…")
         let model: any SpeechGenerationModel & Sendable
         if voice == .phonon {
             model = try await PocketTTSModel.fromModelDirectory(directory)
@@ -53,10 +116,16 @@ actor NeuralSpeech {
         }
         try Task.checkCancellation()
         loaded = (voice, model)
-        #endif
+        loadedInBackground = background
     }
 
-    func synthesize(_ text: String) async throws -> (samples: [Float], rate: Int) {
+    nonisolated func synthesize(_ text: String, background: Bool = false) async throws -> (samples: [Float], rate: Int) {
+        try await Device.withDefaultDevice(background ? .cpu : .gpu) {
+            try await self.generate(text)
+        }
+    }
+
+    private func generate(_ text: String) async throws -> (samples: [Float], rate: Int) {
         guard let (voice, model) = loaded else { throw CocoaError(.fileReadUnknown) }
         let audio = try await model.generate(
             text: text, voice: voice == .phonon ? "default" : nil,

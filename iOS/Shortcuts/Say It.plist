@@ -48,6 +48,11 @@
 	</array>
 	<key>WFWorkflowMinimumClientVersion</key>
 	<integer>900</integer>
+	<key>WFWorkflowNoInputBehavior</key>
+	<dict>
+		<key>Name</key>
+		<string>GetClipboard</string>
+	</dict>
 	<key>WFWorkflowName</key>
 	<string>Say It</string>
 	<key>WFWorkflowTypes</key>

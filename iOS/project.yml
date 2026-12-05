@@ -21,6 +21,8 @@ targets:
       - ../Sources/SayItCore/Synthesis/TextChunker.swift
       - ../Sources/SayItCore/Synthesis/SpeechChunk.swift
     dependencies:
+      - package: MLX
+        product: MLX
       - package: MLXAudio
         product: MLXAudioTTS
       - package: HuggingFace
@@ -28,6 +30,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: sh.sayit.iphone.local
+        INFOPLIST_FILE: Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: Say It
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         GENERATE_INFOPLIST_FILE: YES

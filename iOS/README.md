@@ -9,13 +9,15 @@ After installing the app, open the signed **Say It.shortcut** on the phone and t
 1. Create a shortcut named **Say It**. Open its details and enable **Show in Share Sheet**.
 2. Tap the input types in the **Receive** row and select **Text**. You can also select **Rich Text** for apps that share formatted selections.
 3. Add **Speak Selected Text** from the **Say It** app. Tap its **Text** parameter and select **Shortcut Input**.
-4. In an app such as Notes, highlight a passage, tap **Share**, then **Say It**. Say It opens and reads the selected passage with the voice you last chose. If needed, use the arrow in the selection menu to find **Share**.
+4. In an app such as Notes, highlight a passage, tap **Share**, then **Say It**. Say It reads the selected passage in the background using the voice and speed saved in the reader. If needed, use the arrow in the selection menu to find **Share**.
+
+For copied text, run the shortcut from the Action Button or by asking Siri. When creating the shortcut manually, set **If There’s No Input** to **Get Clipboard**.
 
 The host app must share the selected text. Sharing a page URL supplies the URL itself. Inside Say It, the selection menu action works immediately after installation.
 
 ## Voices
 
-Choose **Phonon 31M English** for the smaller English model, **Qwen3 TTS 0.6B** for multilingual speech, or **Apple system voice**. First use of a neural voice downloads its pinned model files from Hugging Face (about 110 MB for Phonon and a 2 GB storage estimate for Qwen). Subsequent reads use the cached model while it remains on the device. Text and inference stay on the iPhone. Keep the reader in the foreground during generation and playback.
+Choose **Phonon 31M English** for the smaller English model, **Qwen3 TTS 0.6B** for multilingual speech, or **Apple system voice**. First use of a neural voice downloads its pinned model files from Hugging Face (about 110 MB for Phonon and a 2 GB storage estimate for Qwen). Subsequent reads use the cached model while it remains on the device. Text and inference stay on the iPhone. Select **Speed** below the voice picker to choose 0.5× through 2× for the next reading. The reader uses the GPU for neural speech. Shared text uses the CPU so the source app can stay in front.
 
 ## Run on iPhone
 

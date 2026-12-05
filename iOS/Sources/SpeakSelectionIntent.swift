@@ -1,8 +1,8 @@
 import AppIntents
 
-struct SpeakSelectionIntent: AppIntent {
+struct SpeakSelectionIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Speak Selected Text"
-    static let openAppWhenRun = true
+    static let openAppWhenRun = false
 
     @Parameter(title: "Text", inputOptions: .init(multiline: true))
     var text: String
@@ -13,8 +13,7 @@ struct SpeakSelectionIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        PhoneSpeech.shared.text = text
-        PhoneSpeech.shared.speak(text)
+        try await PhoneSpeech.shared.speakFromShortcut(text)
         return .result()
     }
 }

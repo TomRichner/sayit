@@ -19,6 +19,7 @@
 		8EDA660213EBBFA4F6A56FBD /* PhoneSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E32883077385F47FAC3447 /* PhoneSelectionTests.swift */; };
 		AAD875043043B3F874A5882D /* TextChunker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59CFF6AA8FD87EE7AA6444AA /* TextChunker.swift */; };
 		ACCB2AF510347ECB2F93FEA4 /* MLXAudioTTS in Frameworks */ = {isa = PBXBuildFile; productRef = B0E0ED9473EC5786000596EB /* MLXAudioTTS */; };
+		1E8D20EEAF4A46138483C747 /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = E710911D1AE64D819076CD43 /* MLX */; };
 		E57EC7E79A6906DDE9D695BC /* PhoneSpeech.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54CAA79D541687C3E22579C9 /* PhoneSpeech.swift */; };
 /* End PBXBuildFile section */
 
@@ -44,7 +45,7 @@
 		73D999241D7449C43191A10E /* SelectionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionEditor.swift; sourceTree = "<group>"; };
 		8E53108750B8E2F889D8887B /* SpeakSelectionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakSelectionIntent.swift; sourceTree = "<group>"; };
 		D6F2B4D13D4128D8ACAB7BE3 /* CitationCleanup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CitationCleanup.swift; sourceTree = "<group>"; };
-		EBE60EE569D5A83E17F3B462 /* SayIt-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "SayIt-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBE60EE569D5A83E17F3B462 /* SayIt-iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SayIt-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		F18AE0B5619FD8FFC10AC22F /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -54,6 +55,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ACCB2AF510347ECB2F93FEA4 /* MLXAudioTTS in Frameworks */,
+				1E8D20EEAF4A46138483C747 /* MLX in Frameworks */,
 				81ED19701C8CF309D597B552 /* HuggingFace in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -149,6 +151,7 @@
 			name = "SayIt-iOS";
 			packageProductDependencies = (
 				B0E0ED9473EC5786000596EB /* MLXAudioTTS */,
+				E710911D1AE64D819076CD43 /* MLX */,
 				B0789B4B5272BFDBBA443EC5 /* HuggingFace */,
 			);
 			productName = "SayIt-iOS";
@@ -249,6 +252,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Say It";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -407,6 +411,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Say It";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -507,6 +512,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 62834DA24FE20169893C0EA8 /* XCRemoteSwiftPackageReference "mlx-audio-swift" */;
 			productName = MLXAudioTTS;
+		};
+		E710911D1AE64D819076CD43 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 23FA58BC7666ED7C8C88EC62 /* XCRemoteSwiftPackageReference "mlx-swift" */;
+			productName = MLX;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

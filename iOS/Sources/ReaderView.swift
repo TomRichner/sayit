@@ -3,6 +3,7 @@ import SwiftUI
 struct ReaderView: View {
     @ObservedObject private var speech = PhoneSpeech.shared
     @AppStorage("phoneVoice") private var voice = PhoneVoice.initial
+    @AppStorage("phoneSpeechSpeed") private var speed = 1.0
     @State private var showHelp = false
     @AppStorage("skipPandocCitations") private var skipCitations = false
 
@@ -33,6 +34,15 @@ struct ReaderView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                LabeledContent("Speed") {
+                    Picker("Speed", selection: $speed) {
+                        ForEach(PhoneSpeech.speeds, id: \.self) { speed in
+                            Text("\(speed.formatted())×").tag(speed)
+                        }
+                    }
+                    .labelsHidden()
+                    .disabled(speech.isSpeaking)
+                }
                 Toggle("Skip citation markers", isOn: $skipCitations)
                 if !speech.status.isEmpty { Text(speech.status).font(.callout) }
                 if let message = speech.errorMessage {
@@ -60,7 +70,7 @@ struct ReaderView: View {
             .alert("Read from other apps", isPresented: $showHelp) {
                 Button("Done") {}
             } message: {
-                Text("In Shortcuts, create a shortcut named Say It. Enable Show in Share Sheet and set the input to Text. Add Say It’s Speak Selected Text action and choose Shortcut Input as its Text. Then highlight words in another app and tap Share → Say It.")
+                Text("In Shortcuts, create a shortcut named Say It. Enable Show in Share Sheet and set the input to Text. Add Say It’s Speak Selected Text action and choose Shortcut Input as its Text. Then highlight words in another app and tap Share → Say It. For copied text, set If There’s No Input to Get Clipboard. The shortcut reads in the background using your saved voice and speed.")
             }
         }
     }
