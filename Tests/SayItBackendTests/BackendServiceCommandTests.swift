@@ -3536,6 +3536,7 @@ private final class RecordingBackendPlayback: BackendPlaybackControlling {
     var smoothStopEnteredGate: BackendSynthesisEventGate?
     var smoothStopReleaseGate: BackendSynthesisEventGate?
     var startSpeakingEarly = false
+    var earlyStartDelaySeconds = 0.0
     var showTitleInNowPlaying = false
     var rate: Double = 1
     var volume: Double = 1

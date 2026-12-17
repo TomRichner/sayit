@@ -1,3 +1,4 @@
+import SayItProtocol
 import ServiceManagement
 import SwiftUI
 
@@ -53,7 +54,19 @@ struct GeneralSettingsView: View {
             Section("Playback") {
                 Toggle(isOn: $settings.startSpeakingEarly) {
                     Text("Start speaking early")
-                    Text("Begin as soon as a short buffer is ready. Speech may pause while more audio is generated.")
+                    Text("Begin before synthesis finishes. Speech may pause while more audio is generated.")
+                }
+                if settings.startSpeakingEarly {
+                    advancedSlider(
+                        title: "Early start delay",
+                        value: $settings.earlyStartDelaySeconds,
+                        range: BackendSettingsSnapshot.earlyStartDelayRange,
+                        step: 0.1,
+                        label: String(format: "%.1f s", settings.earlyStartDelaySeconds)
+                    )
+                    Text("Wait this long after the first audio arrives. 0.0 s starts as soon as possible.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 Picker("Rewind interval", selection: $settings.rewindInterval) {
@@ -169,6 +182,10 @@ struct GeneralSettingsView: View {
                             "Normalize whitespace",
                             isOn: $settings.textCleaningNormalizeWhitespace
                         )
+                        Toggle(isOn: $settings.textCleaningStripPandocCitations) {
+                            Text("Skip citation markers")
+                            Text("Don’t read Markdown citations such as [@smith2023].")
+                        }
                     }
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }

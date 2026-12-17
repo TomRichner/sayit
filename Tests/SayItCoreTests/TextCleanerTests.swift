@@ -4,6 +4,26 @@ import Testing
 
 @Suite("Text cleanup")
 struct TextCleanerTests {
+
+    @Test("Pandoc citation skipping is opt-in and preserves prose punctuation")
+    func skipsPandocCitationGroups() async throws {
+        let input = "First [@single2022]. Then [@one2006; -@two2018, p. 9; @three2023] (details)."
+        let payload = TextSourcePayload(source: .clipboard, plainText: input)
+        let cleaner = TextCleaner()
+        let unchanged = try await cleaner.ingest(payload)
+        #expect(unchanged.text == input)
+
+        await cleaner.update(options: .init(stripPandocCitations: true))
+        let skipped = try await cleaner.ingest(payload)
+        #expect(skipped.text == "First. Then (details).")
+
+        let plain = TextCleaner(options: .init(
+            stripMarkdown: false, normalizeWhitespace: false, stripPandocCitations: true
+        ))
+        let unrelated = "Email a@b.edu. [Ordinary brackets] [@label](https://example.org)."
+        let result = try await plain.ingest(TextSourcePayload(source: .clipboard, plainText: unrelated))
+        #expect(result.text == unrelated)
+    }
     @Test("HTML keeps readable structure and removes hidden content")
     func cleansHTML() async throws {
         #if SWIFT_PACKAGE

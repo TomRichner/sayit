@@ -12,6 +12,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var rewindInterval: Double
     public var forwardInterval: Double
     public var startSpeakingEarly: Bool
+    public var earlyStartDelaySeconds: Double
     public var showNowPlayingTitles: Bool
     public var retentionPeriod: String
     public var historyQuotaBytes: Int64
@@ -27,6 +28,14 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
     public var textCleaningStripCodeBlocks: Bool
     public var textCleaningStripSpecialCharacters: Bool
     public var textCleaningNormalizeWhitespace: Bool
+    public var textCleaningStripPandocCitations: Bool
+
+    public static let earlyStartDelayRange: ClosedRange<Double> = 0...5
+
+    public static func clampedEarlyStartDelay(_ seconds: Double) -> Double {
+        guard seconds.isFinite else { return 0 }
+        return min(max(seconds, earlyStartDelayRange.lowerBound), earlyStartDelayRange.upperBound)
+    }
 
     public init(
         activeModelID: String = "kokoro-bf16",
@@ -40,6 +49,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         rewindInterval: Double = 15,
         forwardInterval: Double = 30,
         startSpeakingEarly: Bool = true,
+        earlyStartDelaySeconds: Double = 0,
         showNowPlayingTitles: Bool = false,
         retentionPeriod: String = "thirtyDays",
         historyQuotaBytes: Int64 = 2 * 1_024 * 1_024 * 1_024,
@@ -54,7 +64,8 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         textCleaningStripHTML: Bool = true,
         textCleaningStripCodeBlocks: Bool = true,
         textCleaningStripSpecialCharacters: Bool = true,
-        textCleaningNormalizeWhitespace: Bool = true
+        textCleaningNormalizeWhitespace: Bool = true,
+        textCleaningStripPandocCitations: Bool = false
     ) {
         self.activeModelID = activeModelID
         self.activeVoice = activeVoice
@@ -67,6 +78,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.rewindInterval = rewindInterval
         self.forwardInterval = forwardInterval
         self.startSpeakingEarly = startSpeakingEarly
+        self.earlyStartDelaySeconds = Self.clampedEarlyStartDelay(earlyStartDelaySeconds)
         self.showNowPlayingTitles = showNowPlayingTitles
         self.retentionPeriod = retentionPeriod
         self.historyQuotaBytes = historyQuotaBytes
@@ -83,6 +95,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         self.textCleaningStripSpecialCharacters =
             textCleaningStripSpecialCharacters
         self.textCleaningNormalizeWhitespace = textCleaningNormalizeWhitespace
+        self.textCleaningStripPandocCitations = textCleaningStripPandocCitations
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -97,6 +110,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case rewindInterval
         case forwardInterval
         case startSpeakingEarly
+        case earlyStartDelaySeconds
         case showNowPlayingTitles
         case retentionPeriod
         case historyQuotaBytes
@@ -112,6 +126,7 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
         case textCleaningStripCodeBlocks
         case textCleaningStripSpecialCharacters
         case textCleaningNormalizeWhitespace
+        case textCleaningStripPandocCitations
     }
 
     public init(from decoder: any Decoder) throws {
@@ -160,6 +175,9 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             forKey: .forwardInterval
         ) ?? 30
         startSpeakingEarly = try container.decodeIfPresent(Bool.self, forKey: .startSpeakingEarly) ?? true
+        earlyStartDelaySeconds = Self.clampedEarlyStartDelay(
+            try container.decodeIfPresent(Double.self, forKey: .earlyStartDelaySeconds) ?? 0
+        )
         showNowPlayingTitles = try container.decodeIfPresent(
             Bool.self,
             forKey: .showNowPlayingTitles
@@ -220,5 +238,9 @@ public struct BackendSettingsSnapshot: Codable, Equatable, Sendable {
             Bool.self,
             forKey: .textCleaningNormalizeWhitespace
         ) ?? true
+        textCleaningStripPandocCitations = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .textCleaningStripPandocCitations
+        ) ?? false
     }
 }

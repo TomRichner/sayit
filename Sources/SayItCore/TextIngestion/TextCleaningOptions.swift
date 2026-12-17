@@ -7,6 +7,7 @@ public struct TextCleaningOptions: Equatable, Sendable {
     public var stripCodeBlocks: Bool
     public var stripSpecialCharacters: Bool
     public var normalizeWhitespace: Bool
+    public var stripPandocCitations: Bool
 
     public init(
         isEnabled: Bool = true,
@@ -14,7 +15,8 @@ public struct TextCleaningOptions: Equatable, Sendable {
         stripHTML: Bool = true,
         stripCodeBlocks: Bool = true,
         stripSpecialCharacters: Bool = true,
-        normalizeWhitespace: Bool = true
+        normalizeWhitespace: Bool = true,
+        stripPandocCitations: Bool = false
     ) {
         self.isEnabled = isEnabled
         self.stripMarkdown = stripMarkdown
@@ -22,5 +24,6 @@ public struct TextCleaningOptions: Equatable, Sendable {
         self.stripCodeBlocks = stripCodeBlocks
         self.stripSpecialCharacters = stripSpecialCharacters
         self.normalizeWhitespace = normalizeWhitespace
+        self.stripPandocCitations = stripPandocCitations
     }
 }

@@ -12,6 +12,17 @@ struct PlaybackBufferPolicy: Sendable {
     let rate: Double
     let estimator: SynthesisPerformanceEstimator
 
+    static func earlyStartDeadline(
+        firstAudioAt: ContinuousClock.Instant?,
+        enabled: Bool,
+        delaySeconds: TimeInterval,
+        hasStarted: Bool
+    ) -> ContinuousClock.Instant? {
+        guard enabled, !hasStarted, delaySeconds.isFinite, delaySeconds > 0,
+              let firstAudioAt else { return nil }
+        return firstAudioAt.advanced(by: .seconds(delaySeconds))
+    }
+
     var preferredSourceLead: TimeInterval {
         guard mode != .completeFirst else { return .infinity }
         let baseLead: TimeInterval

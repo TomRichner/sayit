@@ -20,6 +20,7 @@ final class AppSettings {
         static let rewindInterval = "rewindInterval"
         static let forwardInterval = "forwardInterval"
         static let startSpeakingEarly = "startSpeakingEarly"
+        static let earlyStartDelaySeconds = "earlyStartDelaySeconds"
         static let showNowPlayingTitles = "showNowPlayingTitles"
         static let retentionPeriod = "retentionPeriod"
         static let historyQuota = "historyQuota"
@@ -44,6 +45,7 @@ final class AppSettings {
             "textCleaningStripSpecialCharacters"
         static let textCleaningNormalizeWhitespace =
             "textCleaningNormalizeWhitespace"
+        static let textCleaningStripPandocCitations = "textCleaningStripPandocCitations"
     }
 
     private let defaults: UserDefaults
@@ -129,6 +131,12 @@ final class AppSettings {
     var startSpeakingEarly: Bool {
         didSet {
             defaults.set(startSpeakingEarly, forKey: Key.startSpeakingEarly)
+            notifyBackendChange()
+        }
+    }
+    var earlyStartDelaySeconds: Double {
+        didSet {
+            defaults.set(earlyStartDelaySeconds, forKey: Key.earlyStartDelaySeconds)
             notifyBackendChange()
         }
     }
@@ -275,6 +283,13 @@ final class AppSettings {
         }
     }
 
+    var textCleaningStripPandocCitations: Bool {
+        didSet {
+            defaults.set(textCleaningStripPandocCitations, forKey: Key.textCleaningStripPandocCitations)
+            notifyBackendChange()
+        }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         onboardingComplete = defaults.bool(forKey: Key.onboardingComplete)
@@ -315,6 +330,9 @@ final class AppSettings {
         let storedForward = defaults.double(forKey: Key.forwardInterval)
         forwardInterval = storedForward == 0 ? 30 : storedForward
         startSpeakingEarly = defaults.object(forKey: Key.startSpeakingEarly) as? Bool ?? true
+        earlyStartDelaySeconds = BackendSettingsSnapshot.clampedEarlyStartDelay(
+            defaults.double(forKey: Key.earlyStartDelaySeconds)
+        )
         showNowPlayingTitles = defaults.bool(forKey: Key.showNowPlayingTitles)
         retentionPeriod = RetentionPeriod(
             rawValue: defaults.string(forKey: Key.retentionPeriod) ?? ""
@@ -384,6 +402,7 @@ final class AppSettings {
         textCleaningNormalizeWhitespace = defaults.object(
             forKey: Key.textCleaningNormalizeWhitespace
         ) as? Bool ?? true
+        textCleaningStripPandocCitations = defaults.bool(forKey: Key.textCleaningStripPandocCitations)
     }
 
     var globalShortcut: GlobalShortcut {
@@ -418,6 +437,7 @@ final class AppSettings {
             rewindInterval: rewindInterval,
             forwardInterval: forwardInterval,
             startSpeakingEarly: startSpeakingEarly,
+            earlyStartDelaySeconds: earlyStartDelaySeconds,
             showNowPlayingTitles: showNowPlayingTitles,
             retentionPeriod: retentionPeriod.rawValue,
             historyQuotaBytes: historyQuotaBytes,
@@ -433,7 +453,8 @@ final class AppSettings {
             textCleaningStripCodeBlocks: textCleaningStripCodeBlocks,
             textCleaningStripSpecialCharacters:
                 textCleaningStripSpecialCharacters,
-            textCleaningNormalizeWhitespace: textCleaningNormalizeWhitespace
+            textCleaningNormalizeWhitespace: textCleaningNormalizeWhitespace,
+            textCleaningStripPandocCitations: textCleaningStripPandocCitations
         )
     }
 
@@ -451,6 +472,7 @@ final class AppSettings {
         rewindInterval = snapshot.rewindInterval
         forwardInterval = snapshot.forwardInterval
         startSpeakingEarly = snapshot.startSpeakingEarly
+        earlyStartDelaySeconds = snapshot.earlyStartDelaySeconds
         showNowPlayingTitles = snapshot.showNowPlayingTitles
         retentionPeriod = RetentionPeriod(
             rawValue: snapshot.retentionPeriod
@@ -468,6 +490,7 @@ final class AppSettings {
             snapshot.textCleaningStripSpecialCharacters
         textCleaningNormalizeWhitespace =
             snapshot.textCleaningNormalizeWhitespace
+        textCleaningStripPandocCitations = snapshot.textCleaningStripPandocCitations
         isApplyingBackendSnapshot = false
     }
 

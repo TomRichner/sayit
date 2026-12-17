@@ -5,6 +5,27 @@ import Testing
 
 @Suite("Playback buffer policy")
 struct PlaybackBufferPolicyTests {
+
+    @Test("Early start delay is anchored to first audio and applies only to the initial start")
+    func earlyStartDelay() {
+        let firstAudio = ContinuousClock.now
+        let deadline = PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: firstAudio, enabled: true, delaySeconds: 0.9, hasStarted: false
+        )
+        #expect(deadline == firstAudio.advanced(by: .milliseconds(900)))
+        #expect(PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: firstAudio, enabled: true, delaySeconds: 0, hasStarted: false
+        ) == nil)
+        #expect(PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: firstAudio, enabled: false, delaySeconds: 0.9, hasStarted: false
+        ) == nil)
+        #expect(PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: firstAudio, enabled: true, delaySeconds: 0.9, hasStarted: true
+        ) == nil)
+        #expect(PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: nil, enabled: true, delaySeconds: 0.9, hasStarted: false
+        ) == nil)
+    }
     @Test("Paid prefill does not delay streaming until the full first chunk")
     func prefillAlreadyBuffered() {
         let streaming = PlaybackBufferPolicy(mode: .adaptive, rate: 1.2,

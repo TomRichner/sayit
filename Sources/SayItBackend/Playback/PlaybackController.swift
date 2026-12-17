@@ -39,6 +39,8 @@ final class PlaybackController: BackendPlaybackControlling {
     @ObservationIgnored
     private nonisolated(unsafe) var completionWatchdogTask: Task<Void, Never>?
     @ObservationIgnored
+    private nonisolated(unsafe) var earlyStartTask: Task<Void, Never>?
+    @ObservationIgnored
     private nonisolated(unsafe) var remoteCommandTargets: [(MPRemoteCommand, Any)] = []
     private var pcmStore: PCMStore?
     private var frameScheduler: PCMFrameScheduler?
@@ -53,6 +55,8 @@ final class PlaybackController: BackendPlaybackControlling {
     private var scheduledBufferCount = 0
     private var shouldFadeInNextScheduledBuffer = false
     private var synthesisIsComplete = false
+    private var firstAudioAt: ContinuousClock.Instant?
+    private var hasStartedRequest = false
     private var isReconfiguringAudioGraph = false
     private var isStoppingSmoothly = false
     private var amplitudeWindows: [Float] = []
@@ -102,7 +106,8 @@ final class PlaybackController: BackendPlaybackControlling {
     private var completedSynthesisChunkIndex = -1
     var shouldStartWhenBuffered: Bool {
         guard state == .preparing || state == .buffering,
-              !audioGraphNeedsReconfiguration else {
+              !audioGraphNeedsReconfiguration,
+              earlyStartDeadline.map({ $0 <= ContinuousClock.now }) ?? true else {
             return false
         }
         if let synthesisProgress,
@@ -119,7 +124,48 @@ final class PlaybackController: BackendPlaybackControlling {
             )
         )
     }
-    var startSpeakingEarly = false
+    var startSpeakingEarly = false {
+        didSet {
+            if oldValue != startSpeakingEarly { scheduleEarlyStart() }
+        }
+    }
+    var earlyStartDelaySeconds: Double = 0 {
+        didSet {
+            if oldValue != earlyStartDelaySeconds { scheduleEarlyStart() }
+        }
+    }
+    private var earlyStartDeadline: ContinuousClock.Instant? {
+        PlaybackBufferPolicy.earlyStartDeadline(
+            firstAudioAt: firstAudioAt,
+            enabled: startSpeakingEarly,
+            delaySeconds: BackendSettingsSnapshot.clampedEarlyStartDelay(earlyStartDelaySeconds),
+            hasStarted: hasStartedRequest
+        )
+    }
+
+    private func scheduleEarlyStart() {
+        earlyStartTask?.cancel()
+        earlyStartTask = nil
+        guard firstAudioAt != nil, !hasStartedRequest,
+              state == .preparing || state == .buffering,
+              let requestID else { return }
+        if let deadline = earlyStartDeadline, deadline > ContinuousClock.now {
+            earlyStartTask = Task { @MainActor [weak self] in
+                do {
+                    try await ContinuousClock().sleep(until: deadline)
+                    try Task.checkCancellation()
+                } catch {
+                    return
+                }
+                guard let self, self.requestID == requestID else { return }
+                self.earlyStartTask = nil
+                if self.shouldStartWhenBuffered { self.play() }
+            }
+        } else if shouldStartWhenBuffered {
+            play()
+        }
+    }
+
     var showTitleInNowPlaying = false {
         didSet { updateNowPlaying() }
     }
@@ -179,6 +225,7 @@ final class PlaybackController: BackendPlaybackControlling {
     }
 
     deinit {
+        earlyStartTask?.cancel()
         audioConfigurationTask?.cancel()
         audioConfigurationRecoveryTask?.cancel()
         completionWatchdogTask?.cancel()
@@ -224,6 +271,8 @@ final class PlaybackController: BackendPlaybackControlling {
             throw PlaybackError.emptyAudio
         }
         try pcmStore.append(chunk.samples)
+        let firstDelivery = firstAudioAt == nil
+        if firstDelivery { firstAudioAt = .now }
         synthesisProgress = nil
         generatedDuration = Double(pcmStore.frameCount) / sampleRate
         appendAmplitudeSamples(chunk.samples)
@@ -236,6 +285,7 @@ final class PlaybackController: BackendPlaybackControlling {
             state = .buffering
         }
         updateNowPlaying(throttleTimeline: !stateChanged)
+        if firstDelivery, earlyStartDeadline != nil { scheduleEarlyStart() }
     }
 
     func setSpokenText(_ text: String) {
@@ -393,6 +443,10 @@ final class PlaybackController: BackendPlaybackControlling {
     }
 
     private func finishStopping() {
+        earlyStartTask?.cancel()
+        earlyStartTask = nil
+        firstAudioAt = nil
+        hasStartedRequest = false
         isStoppingSmoothly = false
         cancelAudioConfigurationRecovery()
         if audioGraphNeedsReconfiguration {
@@ -431,7 +485,7 @@ final class PlaybackController: BackendPlaybackControlling {
             return
         }
         if state == .buffering {
-            play()
+            if shouldStartWhenBuffered { play() }
             return
         }
         do {
@@ -558,6 +612,9 @@ final class PlaybackController: BackendPlaybackControlling {
         if !player.isPlaying {
             player.play()
         }
+        earlyStartTask?.cancel()
+        earlyStartTask = nil
+        hasStartedRequest = true
         failureMessage = nil
         state = .playing
         lastStablePlaybackTime = elapsed
@@ -1094,7 +1151,7 @@ final class PlaybackController: BackendPlaybackControlling {
             try startPlayback()
         } else if previousState == .buffering || previousState == .preparing {
             state = hasStoredAudio ? .buffering : previousState
-            if synthesisIsComplete || shouldStartWhenBuffered {
+            if shouldStartWhenBuffered {
                 try startPlayback()
             } else {
                 updateNowPlaying()

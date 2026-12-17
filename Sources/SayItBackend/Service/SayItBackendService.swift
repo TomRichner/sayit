@@ -3478,6 +3478,7 @@ public final class SayItBackendService: SayItService {
         playback.backwardSkipInterval = settings.rewindInterval
         playback.forwardSkipInterval = settings.forwardInterval
         playback.startSpeakingEarly = settings.startSpeakingEarly
+        playback.earlyStartDelaySeconds = settings.earlyStartDelaySeconds
         playback.showTitleInNowPlaying = settings.showNowPlayingTitles
     }
 
@@ -3498,7 +3499,8 @@ public final class SayItBackendService: SayItService {
             stripHTML: settings.textCleaningStripHTML,
             stripCodeBlocks: settings.textCleaningStripCodeBlocks,
             stripSpecialCharacters: settings.textCleaningStripSpecialCharacters,
-            normalizeWhitespace: settings.textCleaningNormalizeWhitespace
+            normalizeWhitespace: settings.textCleaningNormalizeWhitespace,
+            stripPandocCitations: settings.textCleaningStripPandocCitations
         )
     }
 

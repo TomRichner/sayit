@@ -48,6 +48,11 @@ struct TextParser: Sendable {
         static let multiNewline = compile(#"\n+"#)
         static let blankLineSeparator = compile(#"(?:\n[ \t]*){2,}"#)
 
+        // Match bracketed Pandoc cite keys, not ordinary brackets or inline @mentions.
+        static let pandocCitation = compile(
+            #"(?<![\\!])\[[ \t\r\n]*-?@[\p{L}\p{N}_][\p{L}\p{N}_.:#/+?$&%~<>-]*(?:,[^\[\];\r\n]*)?(?:[ \t\r\n]*;[ \t\r\n]*-?@[\p{L}\p{N}_][\p{L}\p{N}_.:#/+?$&%~<>-]*(?:,[^\[\];\r\n]*)?)*[ \t\r\n]*\](?!\()"#
+        )
+
         private static func compile(
             _ pattern: String,
             options: NSRegularExpression.Options = []
@@ -116,8 +121,11 @@ struct TextParser: Sendable {
             throw TextIngestionError.noReadableText
         }
 
+        let readableText = options.stripPandocCitations
+            ? removingPandocCitations(from: parsed.text)
+            : parsed.text
         let withBlockBreaks = markUnpunctuatedBlankLineBlocks(
-            in: parsed.text,
+            in: readableText,
             listMarker: listMarker,
             breakMarker: breakMarker
         )
@@ -140,7 +148,7 @@ struct TextParser: Sendable {
             breakMarker: breakMarker
         )
         let text = extracted.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        var unnormalizedPlain = parsed.text
+        var unnormalizedPlain = readableText
         if unnormalizedPlain.contains(listMarker) {
             unnormalizedPlain = unnormalizedPlain.replacing(listMarker, with: "")
         }
@@ -516,6 +524,32 @@ struct TextParser: Sendable {
     private func closesFence(_ line: String, openedBy fence: String) -> Bool {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         return trimmed.count >= fence.count && trimmed.allSatisfy { $0 == fence.first }
+    }
+
+    private func removingPandocCitations(from input: String) -> String {
+        guard input.contains("@") else { return input }
+        let source = input as NSString
+        let matches = Regex.pandocCitation.matches(
+            in: input,
+            range: NSRange(location: 0, length: source.length)
+        )
+        guard !matches.isEmpty else { return input }
+        let output = NSMutableString(string: input)
+        for match in matches.reversed() {
+            var start = match.range.location
+            let end = NSMaxRange(match.range)
+            while start > 0, [UInt16(32), UInt16(9)].contains(source.character(at: start - 1)) {
+                start -= 1
+            }
+            let next = end < source.length ? source.character(at: end) : 0
+            let removeSpace = next == 0 || [9, 10, 13, 32, 33, 41, 44, 46, 58, 59, 63, 93].contains(next)
+            let lowerBound = removeSpace ? start : match.range.location
+            output.replaceCharacters(
+                in: NSRange(location: lowerBound, length: end - lowerBound),
+                with: ""
+            )
+        }
+        return output as String
     }
 
     private func normalize(_ input: String) -> String {
