@@ -5,7 +5,8 @@ archive=${1:?Usage: prepare-static-drama-linkage.sh /path/to/DramaTTSLinkage}
 [ -f "$archive" ] || { echo "Missing Drama archive: $archive" >&2; exit 1; }
 # Omit objects supplied by the shared Transformers, MLXNN and MLXAudioTTS
 # frameworks linked by SayItBackend. Upstream package sources stay unchanged.
-for member in Tokenizers.o Hub.o MLXNN.o MLXAudioCodecs.o; do
+# SupertonicTTS supplies SpeechSynthesizer to the backend on this toolchain.
+for member in SpeechSynthesizer.o Tokenizers.o Hub.o MLXNN.o MLXAudioCodecs.o; do
     if /usr/bin/ar -t "$archive" | /usr/bin/grep -Fx "$member" >/dev/null; then
         /usr/bin/ar -d "$archive" "$member"
     fi

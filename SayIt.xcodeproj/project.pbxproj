@@ -194,6 +194,7 @@
 		56D2AEA8E65D228BBC9509CF /* TimeStretchPlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA38A3A6BAAD4592EE617D31 /* TimeStretchPlaybackTests.swift */; };
 		56ECCB4BAC727F46AA2408EF /* VoiceCloneRequirements.swift in Sources */ = {isa = PBXBuildFile; fileRef = E052AB297B6730E47BF28A4D /* VoiceCloneRequirements.swift */; };
 		56F431F50DFF88F2785B215B /* SpeechTitleGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF89D0850C4A3A612A71C738 /* SpeechTitleGeneratorTests.swift */; };
+		57BFA8CA39699493AD5E0F97 /* SayItHTTP.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0D0C006406346A39E5C37E /* SayItHTTP.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		57F882F8230C74C9C260774F /* UpdateOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DD06F06BB2F0F12013A199 /* UpdateOffer.swift */; };
 		58F83E662C322E4BC40E6F4B /* MenuBarLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CC9632EA8823DD86F4CA8B4 /* MenuBarLabel.swift */; };
 		59A9A6B109F8C906DF06087F /* ModelCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA8D307832CC5ACBCD2B6430 /* ModelCatalogTests.swift */; };
@@ -506,6 +507,7 @@
 		F1683376CB7D3E51AF32427A /* Transformers in Frameworks */ = {isa = PBXBuildFile; productRef = 01F1859E486870DC0E3F43CB /* Transformers */; };
 		F1C9759FFD7F42B474603F0F /* HistoryItemSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90333F6EA2A7FFDB276CCF77 /* HistoryItemSnapshot.swift */; };
 		F23CE722598CD3E8CD87A3BF /* BackendPrimitiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9BFBF98DB02E32E3E824EF6 /* BackendPrimitiveTests.swift */; };
+		F28F487934493AC30A5BD120 /* SayItHTTP.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 7E0D0C006406346A39E5C37E /* SayItHTTP.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		F3533C07DC9FF71C2FC05E10 /* MLXCachePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C1B942725B7DC902DCDE1DC /* MLXCachePolicy.swift */; };
 		F37DE5C0F712CCB35E6CDC9D /* SpeechReaderLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1ED9A5191200B4C3B2F306A /* SpeechReaderLayout.swift */; };
 		F3C0BE22B46B4C9096F9D3AE /* CleanedText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE5F90F8700618CBFF89611 /* CleanedText.swift */; };
@@ -796,6 +798,7 @@
 			files = (
 				46AA742DBE34EAA5E41B2A71 /* SayItBackend.framework in Embed Frameworks */,
 				A932D7435C65BDBFC9FD74D4 /* SayItCore.framework in Embed Frameworks */,
+				57BFA8CA39699493AD5E0F97 /* SayItHTTP.framework in Embed Frameworks */,
 				5FBEFE4EA78B23047757B007 /* SayItProtocol.framework in Embed Frameworks */,
 				BB2DBFDEFA34F9BDBB2841E7 /* SayItXPC.framework in Embed Frameworks */,
 			);
@@ -810,6 +813,7 @@
 			files = (
 				A10D0A04E5DB9D764612E847 /* SayItCore.framework in Embed Frameworks */,
 				457DDAEE9ECE2D7E62DD35D7 /* SayItBackend.framework in Embed Frameworks */,
+				F28F487934493AC30A5BD120 /* SayItHTTP.framework in Embed Frameworks */,
 				1D5288C9C07F6DE54DCD93AF /* SayItProtocol.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
@@ -2818,7 +2822,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					04190B6B59C5B7838DB3D3E5 = {
 						DevelopmentTeam = D7AHD3GLH6;
@@ -2920,23 +2924,23 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				8AF9EEE72B3A2CD1CEF5909E /* DramaTTSLinkage */,
-				8F86AD8C9F6B4A4C4524329A /* SayIt */,
-				06B8B306387E5860F2C96821 /* SayItAgent */,
-				08A937CF27D492EAD096D59D /* SayItBackend */,
-				76FCBBBD58375040CFAEC740 /* SayItBackendTests */,
-				0E6A4DF449BCF8EC396A9A2F /* SayItCLI */,
-				A4CD6DF3FF16CD2ACEF30207 /* SayItCore */,
-				29BF54346ADCD47588183FAA /* SayItCoreTests */,
-				805D294C1B998FB17D83063C /* SayItHTTP */,
-				32A7DAF7678EFA659391EF80 /* SayItHTTPTests */,
 				B4824402F65B5745F1B19F74 /* SayItProtocol */,
-				95793290520BEA9ABABE8DA0 /* SayItProtocolTests */,
-				04190B6B59C5B7838DB3D3E5 /* SayItSelectionAgent */,
-				F23B43B98E726994A63D9041 /* SayItSelectionAgentTests */,
-				106925F20E0CA1189E7A5FB7 /* SayItUITests */,
-				E35EC8D6492EC6959B766F93 /* SayItUpdateTests */,
+				A4CD6DF3FF16CD2ACEF30207 /* SayItCore */,
+				8AF9EEE72B3A2CD1CEF5909E /* DramaTTSLinkage */,
+				08A937CF27D492EAD096D59D /* SayItBackend */,
 				6A4303A3D2D6CF1067B59EC0 /* SayItXPC */,
+				805D294C1B998FB17D83063C /* SayItHTTP */,
+				06B8B306387E5860F2C96821 /* SayItAgent */,
+				04190B6B59C5B7838DB3D3E5 /* SayItSelectionAgent */,
+				0E6A4DF449BCF8EC396A9A2F /* SayItCLI */,
+				8F86AD8C9F6B4A4C4524329A /* SayIt */,
+				29BF54346ADCD47588183FAA /* SayItCoreTests */,
+				95793290520BEA9ABABE8DA0 /* SayItProtocolTests */,
+				F23B43B98E726994A63D9041 /* SayItSelectionAgentTests */,
+				76FCBBBD58375040CFAEC740 /* SayItBackendTests */,
+				32A7DAF7678EFA659391EF80 /* SayItHTTPTests */,
+				E35EC8D6492EC6959B766F93 /* SayItUpdateTests */,
+				106925F20E0CA1189E7A5FB7 /* SayItUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -3946,6 +3950,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = sh.sayit.mac.backend;
 				PRODUCT_NAME = SayItBackend;
 				SDKROOT = macosx;
@@ -4178,6 +4186,10 @@
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = "sh.sayit.mac.http-tests";
 				SDKROOT = macosx;
 			};
@@ -4237,6 +4249,10 @@
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
 				INFOPLIST_KEY_LSMinimumSystemVersion = "$(MACOSX_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../../../Frameworks";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = sh.sayit.mac.agent;
 				PRODUCT_NAME = SayItAgent;
 				PROVISIONING_PROFILE_SPECIFIER = "Say It Agent Developer ID";
@@ -4321,6 +4337,10 @@
 				INFOPLIST_KEY_LSBackgroundOnly = YES;
 				INFOPLIST_KEY_LSMinimumSystemVersion = "$(MACOSX_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../../../Frameworks";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = sh.sayit.mac.agent;
 				PRODUCT_NAME = SayItAgent;
 				PROVISIONING_PROFILE_SPECIFIER = "Say It Agent Developer ID";
@@ -4344,6 +4364,10 @@
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = sh.sayit.mac.backend;
 				PRODUCT_NAME = SayItBackend;
@@ -4485,6 +4509,10 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "sh.sayit.mac.http-tests";
 				SDKROOT = macosx;
